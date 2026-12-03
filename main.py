@@ -42,6 +42,16 @@ def check_line(line: str) -> None:
         raise ValueError(
             f"entry line is {len(words)} words, over the {MAX_WORDS} cap"
         )
+    # The entry is one line: an embedded newline or control character
+    # would split it into several lines on the judge's screen, and the
+    # gate counts the whole file, so fail loudly here instead.
+    bad = [c for c in line if c in "\n\r\t" or ord(c) < 0x20]
+    if bad:
+        raise ValueError(
+            f"entry line must be a single line, found control char {bad[0]!r}"
+        )
+    if line != line.strip():
+        raise ValueError("entry line has leading or trailing whitespace")
     line.encode("utf-8")  # must be valid UTF-8 text
 
 
